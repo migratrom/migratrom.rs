@@ -1,0 +1,30 @@
+# Rust build output
+/target/
+
+# Rustfmt backup files
+**/*.rs.bk
+
+# Debug symbols
+*.pdb
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDEs/editors
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Local tooling
+.direnv/
+.envrc.local
+
+# Coverage and profiling
+coverage/
+*.profraw
+*.profdata
+lcov.info

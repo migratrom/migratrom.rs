@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/migratrom",
+    "crates/migratrom-postgres",
+    "crates/migratrom-sqlite",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "APACHE 2.0"
+repository = "https://github.com/migratrom/migratrom.rs"
+
+[workspace.dependencies]
+async-trait = "0.1"
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "1"
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio"] }
+migratrom = { path = "crates/migratrom" }

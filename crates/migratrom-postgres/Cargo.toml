@@ -1,0 +1,17 @@
+[package]
+name = "migratrom-postgres"
+description = "PostgreSQL (sqlx) adapter for migratrom."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+migratrom.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+sqlx = { workspace = true, features = ["postgres"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+sqlx = { workspace = true, features = ["postgres"] }
