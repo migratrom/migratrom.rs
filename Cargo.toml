@@ -7,7 +7,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.75"
 license = "Apache-2.0"
@@ -26,4 +26,4 @@ tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync"] 
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio"] }
 # `path` enables local workspace development. Cargo uses the version requirement
 # when publishing the adapter crates to crates.io.
-migratrom = { version = "0.1.0", path = "crates/migratrom" }
+migratrom = { version = "0.1.1", path = "crates/migratrom" }
