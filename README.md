@@ -85,13 +85,12 @@ DATABASE_URL=postgres://localhost/migratrom_test \
 
 ## Releasing
 
-Publish the crates in dependency order, then tag the published commit:
+Run the release script from a clean `main` checkout that matches `origin/main`.
+Authenticate to crates.io first (for example, with `cargo login`). The script runs
+formatting, Clippy, and workspace tests; publishes the crates in dependency order;
+waits for the core crate to propagate; then creates and pushes the annotated
+`v<version>` tag.
 
 ```sh
-cargo test --workspace
-cargo publish -p migratrom
-cargo publish -p migratrom-sqlite
-cargo publish -p migratrom-postgres
-git tag v0.1.0
-git push origin v0.1.0
+./scripts/publish.sh
 ```
