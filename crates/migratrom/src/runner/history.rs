@@ -14,6 +14,7 @@ pub const DEFAULT_HISTORY_TABLE: &str = "__migratron_history__";
 /// A stored history row, used to checksum-verify already-applied migrations.
 #[derive(Clone, Debug)]
 pub struct AppliedRecord {
+    /// Digest of the operation list recorded when the migration was applied.
     pub checksum: String,
     /// Canonical operation-encoding hex stored at apply time.
     pub operations: Option<String>,

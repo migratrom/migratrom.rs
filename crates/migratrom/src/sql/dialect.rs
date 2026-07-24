@@ -13,31 +13,44 @@ use crate::error::Result;
 use crate::types::{ColumnDef, DialectCapabilities};
 
 #[async_trait]
+/// Database-specific SQL generator used by migration builders and the runner.
+///
+/// Applications normally use [`PostgresDialect`] or [`SqliteDialect`]. Implement
+/// this trait only to integrate a database engine without a built-in dialect.
 pub trait SqlDialect: Send + Sync {
+    /// Return the stable human-readable dialect name used in errors.
     fn name(&self) -> &str;
+    /// Return the features this dialect can express.
     fn capabilities(&self) -> DialectCapabilities;
 
     // --- Shared quoting / rendering (identical across dialects) ---
+    /// Quote an SQL identifier.
     fn quote_ident(&self, name: &str) -> String {
         identifiers::quote_ident(name)
     }
+    /// Quote an SQL string literal.
     fn quote_literal(&self, value: &str) -> String {
         identifiers::quote_literal(value)
     }
+    /// Render a schema-qualified relation name.
     fn qualified(&self, schema: &str, name: &str) -> String {
         identifiers::qualified(schema, name)
     }
+    /// Render a comma-separated, quoted identifier list.
     fn quote_ident_list(&self, names: &[String]) -> String {
         identifiers::quote_ident_list(names)
     }
+    /// Render one column definition for a table or add-column statement.
     fn render_column_def(&self, column: &ColumnDef) -> String {
         columns::render_column_def(column)
     }
+    /// Render a comma-separated list of column definitions.
     fn render_column_list(&self, columns: &[ColumnDef]) -> String {
         columns::render_column_list(columns)
     }
 
     // --- Per-dialect SQL ---
+    /// Generate `CREATE INDEX` SQL for the supplied relation and columns.
     fn create_index_sql(
         &self,
         schema: &str,
@@ -47,10 +60,15 @@ pub trait SqlDialect: Send + Sync {
         concurrently: bool,
     ) -> String;
 
+    /// Generate a boolean probe for a table, index, or equivalent relation.
     fn table_exists_sql(&self, schema: &str, table: &str, negate: bool) -> String;
+    /// Generate a boolean probe for a column.
     fn column_exists_sql(&self, schema: &str, table: &str, column: &str, negate: bool) -> String;
+    /// Generate a boolean probe for a named constraint.
     fn constraint_exists_sql(&self, schema: &str, table: &str, name: &str, negate: bool) -> String;
+    /// Generate a boolean probe for a table primary key.
     fn primary_key_exists_sql(&self, schema: &str, table: &str, negate: bool) -> String;
+    /// Generate a boolean probe for a named check constraint.
     fn check_constraint_exists_sql(
         &self,
         schema: &str,
@@ -58,9 +76,13 @@ pub trait SqlDialect: Send + Sync {
         name: &str,
         negate: bool,
     ) -> String;
+    /// Generate a boolean probe for a schema.
     fn schema_exists_sql(&self, schema: &str, negate: bool) -> String;
+    /// Generate a boolean probe for an installed extension.
     fn extension_exists_sql(&self, name: &str, negate: bool) -> String;
+    /// Generate a boolean probe for an enum type.
     fn enum_type_exists_sql(&self, schema: &str, name: &str, negate: bool) -> String;
+    /// Generate a boolean probe for an enum label.
     fn enum_label_exists_sql(
         &self,
         schema: &str,
@@ -68,8 +90,11 @@ pub trait SqlDialect: Send + Sync {
         value: &str,
         negate: bool,
     ) -> String;
+    /// Generate a boolean probe for a regular view.
     fn view_exists_sql(&self, schema: &str, name: &str, negate: bool) -> String;
+    /// Generate a boolean probe for a materialized view.
     fn matview_exists_sql(&self, schema: &str, name: &str, negate: bool) -> String;
+    /// Generate a boolean probe for whether a column has a default.
     fn column_default_set_sql(
         &self,
         schema: &str,
@@ -77,11 +102,15 @@ pub trait SqlDialect: Send + Sync {
         column: &str,
         negate: bool,
     ) -> String;
+    /// Generate a boolean probe for whether a column is `NOT NULL`.
     fn column_not_null_sql(&self, schema: &str, table: &str, column: &str, negate: bool) -> String;
 
+    /// Generate SQL that creates the migration history table.
     fn create_history_table_sql(&self, name: &str) -> String;
 
+    /// Acquire the dialect's migration lock using `db`.
     async fn acquire_lock(&self, db: &dyn Db, key: i64) -> Result<()>;
+    /// Release the dialect's migration lock using `db`.
     async fn release_lock(&self, db: &dyn Db, key: i64) -> Result<()>;
 }
 

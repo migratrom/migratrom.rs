@@ -15,7 +15,9 @@ use crate::types::Operation;
 /// A parsed checksum string split into algorithm name and hex digest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParsedChecksum {
+    /// Registered hash algorithm name before the `/` separator.
     pub algo: String,
+    /// Hex-encoded digest after the `/` separator.
     pub hex: String,
 }
 

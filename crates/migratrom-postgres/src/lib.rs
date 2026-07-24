@@ -1,9 +1,60 @@
-//! PostgreSQL adapter for [`migratrom`], built on `sqlx`.
+//! Apply [`migratrom`] migrations through a `sqlx::PgPool`.
 //!
-//! The adapter pins a single pooled connection for the whole run so that
-//! `BEGIN`/`COMMIT`/`ROLLBACK` and `pg_advisory_lock` all act on the same
-//! session. Use [`apply_migrations`] for the common path, or wrap your own
-//! connection with [`PostgresAdapter`].
+//! This is the normal application entry point for PostgreSQL. [`apply_migrations`]
+//! acquires one pooled connection and pins it for the complete run, so
+//! `BEGIN`/`COMMIT`/`ROLLBACK` and PostgreSQL advisory locks all use the same
+//! session. Use [`PostgresAdapter`] only when an application must call the core
+//! engine directly with an already acquired connection.
+//!
+//! # Quick start
+//!
+//! ```no_run
+//! use migratrom::operations::{create_index, create_table};
+//! use migratrom::{ApplyOptions, ColumnDef, CreateIndexOptions, Migration, PostgresDialect};
+//! use migratrom_postgres::apply_migrations;
+//! use sqlx::PgPool;
+//!
+//! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
+//! let pool = PgPool::connect("postgres://localhost/my_app").await?;
+//! let dialect = PostgresDialect;
+//! let create_users = Migration::new(
+//!     1,
+//!     None,
+//!     vec![create_table(
+//!         "public",
+//!         "users",
+//!         &[ColumnDef::new("id", "bigint"), ColumnDef::new("email", "text")],
+//!         None,
+//!         &dialect,
+//!     )?],
+//! );
+//! let add_email_index = Migration::new(
+//!     2,
+//!     Some(1),
+//!     vec![create_index(
+//!         "public",
+//!         "users",
+//!         "users_email_idx",
+//!         &["email".into()],
+//!         &CreateIndexOptions { concurrently: true },
+//!         &dialect,
+//!     )?],
+//! );
+//!
+//! apply_migrations(
+//!     &[create_users, add_email_index],
+//!     &pool,
+//!     &ApplyOptions::default(),
+//! ).await?;
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! A concurrent index runs outside the migration transaction, as required by
+//! PostgreSQL. The core [`migratrom::operations`] cookbook documents all builders,
+//! including PostgreSQL schemas, extensions, enum types, and materialized views.
+
+#![deny(missing_docs)]
 
 use async_trait::async_trait;
 use migratrom::{

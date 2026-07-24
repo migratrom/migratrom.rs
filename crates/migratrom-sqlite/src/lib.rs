@@ -1,8 +1,62 @@
-//! SQLite adapter for [`migratrom`], built on `sqlx`.
+//! Apply [`migratrom`] migrations through a `sqlx::SqlitePool`.
 //!
-//! Pins a single pooled connection so the manual `BEGIN`/`COMMIT`/`ROLLBACK`
-//! statements act on one session. SQLite has no advisory locks, so the dialect
-//! reports `advisory_locks: false` and locking is a no-op.
+//! This is the normal application entry point for SQLite. [`apply_migrations`]
+//! acquires one pooled connection and pins it for the complete run, ensuring the
+//! engine's transaction statements use one SQLite session. SQLite has no advisory
+//! locks, so enabling the core advisory-lock option is a no-op for this adapter.
+//!
+//! # Quick start
+//!
+//! ```no_run
+//! use migratrom::operations::{add_column, create_table};
+//! use migratrom::{ApplyOptions, ColumnDef, Migration, PrimaryKey, SqliteDialect};
+//! use migratrom_sqlite::apply_migrations;
+//! use sqlx::sqlite::SqlitePoolOptions;
+//!
+//! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
+//! let pool = SqlitePoolOptions::new()
+//!     .max_connections(1)
+//!     .connect("sqlite:app.db")
+//!     .await?;
+//! let dialect = SqliteDialect;
+//!
+//! let create_users = Migration::new(
+//!     1,
+//!     None,
+//!     vec![create_table(
+//!         "main",
+//!         "users",
+//!         &[ColumnDef::new("id", "INTEGER"), ColumnDef::new("email", "TEXT")],
+//!         Some(&PrimaryKey { columns: vec!["id".into()] }),
+//!         &dialect,
+//!     )?],
+//! );
+//! let add_name = Migration::new(
+//!     2,
+//!     Some(1),
+//!     vec![add_column(
+//!         "main",
+//!         "users",
+//!         &ColumnDef::new("name", "TEXT").nullable(true),
+//!         &dialect,
+//!     )?],
+//! );
+//!
+//! let result = apply_migrations(
+//!     &[create_users, add_name],
+//!     &pool,
+//!     &ApplyOptions::default(),
+//! ).await?;
+//! println!("applied: {:?}", result.applied);
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! The core [`migratrom::operations`] module documents all available builders.
+//! PostgreSQL-only builders return [`migratrom::MigratromError::Unsupported`] when
+//! used with [`migratrom::SqliteDialect`].
+
+#![deny(missing_docs)]
 
 use async_trait::async_trait;
 use migratrom::{

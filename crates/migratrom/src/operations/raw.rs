@@ -9,11 +9,14 @@ use crate::types::{Check, ExecuteStep, Operation};
 /// A precheck/postcheck for [`raw_sql`]; `description` defaults to the SQL text.
 #[derive(Clone, Debug)]
 pub struct RawCheck {
+    /// Optional human-readable description; defaults to [`RawCheck::sql`].
     pub description: Option<String>,
+    /// Boolean SQL probe that must return one row and one boolean column.
     pub sql: String,
 }
 
 impl RawCheck {
+    /// Create a raw boolean check whose description defaults to its SQL.
     pub fn new(sql: impl Into<String>) -> Self {
         Self {
             description: None,
@@ -25,11 +28,14 @@ impl RawCheck {
 /// An execute step for [`raw_sql`]; `description` defaults to the SQL text.
 #[derive(Clone, Debug)]
 pub struct RawStep {
+    /// Optional human-readable description; defaults to [`RawStep::sql`].
     pub description: Option<String>,
+    /// Side-effecting SQL statement to execute.
     pub sql: String,
 }
 
 impl RawStep {
+    /// Create a raw execute step whose description defaults to its SQL.
     pub fn new(sql: impl Into<String>) -> Self {
         Self {
             description: None,

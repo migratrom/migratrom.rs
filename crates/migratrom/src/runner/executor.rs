@@ -8,7 +8,9 @@ use crate::types::{Check, Operation};
 /// Whether an operation ran or was skipped because it was already applied.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpOutcome {
+    /// The operation's execute steps ran, or would run in a dry run.
     Executed,
+    /// The operation was already in its desired postcheck state.
     Skipped,
 }
 

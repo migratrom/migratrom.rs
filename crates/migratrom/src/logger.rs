@@ -5,8 +5,11 @@
 
 /// Receives progress messages from the runner.
 pub trait MigrationLogger: Send + Sync {
+    /// Record routine migration progress.
     fn info(&self, message: &str);
+    /// Record a recoverable or noteworthy migration condition.
     fn warn(&self, message: &str);
+    /// Record a migration failure.
     fn error(&self, message: &str);
 }
 

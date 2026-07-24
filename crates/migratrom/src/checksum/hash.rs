@@ -8,10 +8,12 @@ use sha2::{Digest, Sha256};
 /// A named hash over canonical bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HashAlgorithm {
+    /// SHA-256, stored with the `sha256` name.
     Sha256,
 }
 
 impl HashAlgorithm {
+    /// The checksum algorithm used when no explicit algorithm is selected.
     pub const DEFAULT: HashAlgorithm = HashAlgorithm::Sha256;
 
     /// The prefix stored before the `/` in a checksum string.
