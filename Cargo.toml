@@ -7,10 +7,15 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.1.0"
 edition = "2021"
-license = "APACHE 2.0"
+rust-version = "1.75"
+license = "Apache-2.0"
 repository = "https://github.com/migratrom/migratrom.rs"
+homepage = "https://github.com/migratrom/migratrom.rs"
+readme = "README.md"
+keywords = ["database", "migration", "sql", "postgres", "sqlite"]
+categories = ["database"]
 
 [workspace.dependencies]
 async-trait = "0.1"
@@ -19,4 +24,6 @@ hex = "0.4"
 thiserror = "1"
 tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio"] }
-migratrom = { path = "crates/migratrom" }
+# `path` enables local workspace development. Cargo uses the version requirement
+# when publishing the adapter crates to crates.io.
+migratrom = { version = "0.1.0", path = "crates/migratrom" }
