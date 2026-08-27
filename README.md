@@ -10,7 +10,7 @@ Add the core crate and the adapter for the database your application uses:
 ```toml
 [dependencies]
 migratrom = "0.1"
-migratrom-sqlite = "0.1" # or migratrom-postgres = "0.1"
+migratrom-sqlite = "0.1" # or migratrom-postgres = "0.1" / migratrom-turso = "0.1"
 ```
 
 For development against an unreleased revision, pin the same Git revision for
@@ -29,6 +29,7 @@ migratrom-sqlite = { git = "https://github.com/migratrom/migratrom.rs", rev = "<
 | `migratrom` | Core engine — types, DAG ordering, checksums, operation builders, both dialects, runner. No driver dependency. |
 | `migratrom-postgres` | PostgreSQL adapter over `sqlx` (`PgPool`). |
 | `migratrom-sqlite` | SQLite adapter over `sqlx` (`SqlitePool`). |
+| `migratrom-turso` | [Turso](https://github.com/tursodatabase/turso) adapter — in-process, SQLite-compatible; reuses `SqliteDialect`. |
 
 ## Design
 
@@ -74,7 +75,7 @@ Run it: `cargo run -p migratrom-sqlite --example basic`
 ## Testing
 
 ```sh
-cargo test --workspace          # unit, golden-vector, and in-memory SQLite e2e
+cargo test --workspace          # unit, golden-vector, in-memory SQLite + Turso e2e
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all --check
 

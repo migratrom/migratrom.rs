@@ -1,0 +1,23 @@
+[package]
+name = "migratrom-turso"
+description = "Turso (in-process, SQLite-compatible) adapter for migratrom."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+documentation = "https://docs.rs/migratrom-turso"
+
+[dependencies]
+migratrom.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+turso.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+turso.workspace = true

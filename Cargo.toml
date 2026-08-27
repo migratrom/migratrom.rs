@@ -4,12 +4,13 @@ members = [
     "crates/migratrom",
     "crates/migratrom-postgres",
     "crates/migratrom-sqlite",
+    "crates/migratrom-turso",
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.87"
 license = "Apache-2.0"
 repository = "https://github.com/migratrom/migratrom.rs"
 homepage = "https://github.com/migratrom/migratrom.rs"
@@ -24,6 +25,9 @@ hex = "0.4"
 thiserror = "1"
 tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "sync"] }
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio"] }
+# `default-features = false` drops turso's bundled mimalloc `#[global_allocator]`,
+# which an adapter crate must never impose on downstream binaries.
+turso = { version = "0.7", default-features = false }
 # `path` enables local workspace development. Cargo uses the version requirement
 # when publishing the adapter crates to crates.io.
-migratrom = { version = "0.1.1", path = "crates/migratrom" }
+migratrom = { version = "0.2.0", path = "crates/migratrom" }

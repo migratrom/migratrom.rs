@@ -8,9 +8,9 @@
 # Before running, authenticate with crates.io (for example, `cargo login`) and
 # ensure `main` is clean and matches `origin/main`. The script checks for an
 # unused `v<workspace-version>` tag, runs formatting, Clippy, and workspace
-# tests, then publishes the core crate followed by the SQLite and PostgreSQL
-# adapters. It waits for the core crate to propagate through crates.io before
-# publishing adapters that depend on it.
+# tests, then publishes the core crate followed by the SQLite, PostgreSQL, and
+# Turso adapters. It waits for the core crate to propagate through crates.io
+# before publishing adapters that depend on it.
 #
 # If a crate version was already published during an interrupted release, the
 # script prompts before skipping it. It never rolls back a published crate or
@@ -20,6 +20,8 @@
 set -Eeuo pipefail
 
 readonly CRATES_IO_API="https://crates.io/api/v1/crates"
+# crates.io rejects API requests without a User-Agent header (HTTP 403).
+readonly CRATES_IO_USER_AGENT="migratrom-publish-script (https://github.com/migratrom/migratrom.rs)"
 readonly REGISTRY_POLL_INTERVAL_SECONDS=5
 readonly REGISTRY_POLL_ATTEMPTS=25
 
@@ -73,6 +75,7 @@ package_is_published() {
   local http_status
 
   http_status="$(curl --silent --show-error --location --output /dev/null \
+    --user-agent "$CRATES_IO_USER_AGENT" \
     --write-out '%{http_code}' "$CRATES_IO_API/$package/$VERSION")" \
     || fail "could not query crates.io for $package $VERSION"
 
@@ -99,7 +102,9 @@ should_skip() {
   local package="$1"
   local published_package
 
-  for published_package in "${already_published_packages[@]}"; do
+  # Bash 3.2 (macOS) treats "${arr[@]}" on an empty array as an unbound
+  # variable under `set -u`; the `+` expansion yields nothing in that case.
+  for published_package in ${already_published_packages[@]+"${already_published_packages[@]}"}; do
     [[ "$published_package" == "$package" ]] && return 0
   done
 
@@ -110,7 +115,7 @@ check_registry_status() {
   local package
 
   current_step="checking crates.io package availability"
-  for package in migratrom migratrom-sqlite migratrom-postgres; do
+  for package in migratrom migratrom-sqlite migratrom-postgres migratrom-turso; do
     if package_is_published "$package"; then
       if confirm_skip "$package"; then
         already_published_packages+=("$package")
@@ -206,6 +211,7 @@ publish_or_skip migratrom
 wait_for_core_crate
 publish_or_skip migratrom-sqlite
 publish_or_skip migratrom-postgres
+publish_or_skip migratrom-turso
 
 current_step="creating annotated tag $TAG"
 note "$current_step"
